@@ -1,0 +1,41 @@
+
+name: CI/CD Practice 3.1.61
+
+on:
+  push:
+    branches: [main, error-test]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    name: Build website
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check website files
+        run: test -f index.html
+      - name: Build
+        run: echo "Build completed"
+
+  test:
+    name: Test website
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check HTML content
+        run: grep -q "Проверка работоспособности CI/CD" index.html
+
+  deploy:
+    name: Deploy website
+    if: github.ref == 'refs/heads/main'
+    needs: [build, test]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deployment result
+        run: echo "Website is ready for deployment"
